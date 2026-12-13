@@ -12,21 +12,55 @@ Bài thực hành **Vi điều khiển / Hệ thống nhúng**. Ba bài toán d�
 
 ## 👥 Sinh viên thực hiện
 
-| STT | Họ và tên |
-|:-:|---|
-| 1 | Lại Đỗ Minh Quân |
-| 2 | Nguyễn Vũ Thanh |
-| 3 | Hồ Ấn Triệu |
-| 4 | Nguyễn Thị Thủy Tiên |
+| STT | Họ và tên | GitHub |
+|:-:|---|---|
+| 1 | Lại Đỗ Minh Quân | [@MinhQuan1411](https://github.com/MinhQuan1411) |
+| 2 | Nguyễn Vũ Thanh | [@JustStarbon112](https://github.com/JustStarbon112) |
+| 3 | Hồ Ấn Triệu | [@HoAnTrieu](https://github.com/HoAnTrieu) |
+| 4 | Nguyễn Thị Thủy Tiên | [@ohgum998-max](https://github.com/ohgum998-max) |
 
 ## 1. Cách hoạt động
 
 ### Câu 1–2: Cảnh báo khí gas
+```mermaid
+flowchart LR
+    subgraph IN["🔎 Cảm biến"]
+        MQ["🌫️ MQ-2<br/>ngõ ra số D8"]
+    end
+    subgraph MCU["🎛️ Arduino Uno"]
+        ARD["Đọc D8<br/>so sánh trạng thái"]
+    end
+    subgraph OUT["💡 Hiển thị cục bộ"]
+        LCD["📟 LCD 16x2<br/>RS 12 · E 11 · D4–D7: 5,4,3,2<br/>'Gas Detected!' / 'No Gas Detected'"]
+        LED["🟢 LED xanh D6 · 🔴 LED đỏ D7"]
+    end
+    subgraph PC["💻 Máy tính"]
+        CP["COMPIM (Proteus)"]
+        PY["🐍 Python<br/>đèn ảo đỏ / xanh"]
+    end
+    MQ --> ARD
+    ARD --> LCD
+    ARD --> LED
+    ARD -->|"Serial 9600<br/>DETECTED / SAFE"| CP --> PY
+
+    classDef input fill:#E3F2FD,stroke:#1E88E5,stroke-width:2px,color:#0D47A1
+    classDef ctrl fill:#E8F5E9,stroke:#43A047,stroke-width:2px,color:#1B5E20
+    classDef comm fill:#FFF8E1,stroke:#F9A825,stroke-width:2px,color:#E65100
+    classDef proc fill:#EDE7F6,stroke:#5E35B1,stroke-width:2px,color:#311B92
+    classDef store fill:#E0F7FA,stroke:#00ACC1,stroke-width:2px,color:#006064
+    classDef out fill:#FFEBEE,stroke:#E53935,stroke-width:2px,color:#B71C1C
+    class MQ input
+    class ARD ctrl
+    class LCD,LED out
+    class CP comm
+    class PY proc
+    style IN fill:#F8FAFC,stroke:#94A3B8,stroke-width:1px,stroke-dasharray:5 3,color:#334155
+    style MCU fill:#F8FAFC,stroke:#94A3B8,stroke-width:1px,stroke-dasharray:5 3,color:#334155
+    style OUT fill:#F8FAFC,stroke:#94A3B8,stroke-width:1px,stroke-dasharray:5 3,color:#334155
+    style PC fill:#F8FAFC,stroke:#94A3B8,stroke-width:1px,stroke-dasharray:5 3,color:#334155
 ```
-MQ-2 (D8, ngõ ra số) ─► Arduino ─► LCD 16x2 (RS 12, E 11, D4–D7: 5,4,3,2): "Gas Detected!" / "No Gas Detected"
-                               ├─► LED xanh D6 / LED đỏ D7
-                               └─► Serial 9600: "DETECTED" / "SAFE" ─► COMPIM ─► Python: đèn ảo đỏ/xanh
-```
+
+<sub>🟦 Đầu vào / cảm biến · 🟩 Vi điều khiển / bộ điều khiển · 🟨 Truyền thông · 🟪 Xử lý / AI · 🩵 Lưu trữ / Cloud · 🟥 Đầu ra / cơ cấu chấp hành</sub>
 - Arduino đọc chân số của MQ-2 **mỗi 100 ms** bằng `millis()`, không dùng `delay`, nên vòng lặp không bị chặn.
 - Chỉ cập nhật LCD/LED và gửi Serial **khi trạng thái thay đổi** (so sánh với `preState`), tránh làm nhấp nháy màn hình và gửi trùng lặp.
 - Python mở `COM4` (9600 baud), có **luồng nền** (`threading`, daemon) đọc từng dòng. Nhận `DETECTED` thì tô đèn đỏ trên Canvas. Khi đóng cửa sổ, chương trình đóng cổng Serial an toàn.
@@ -35,8 +69,20 @@ MQ-2 (D8, ngõ ra số) ─► Arduino ─► LCD 16x2 (RS 12, E 11, D4–D7: 5,
 - Hai vòng `for` quét góc theo bước 5°, mỗi bước 200 ms, nên đi hết một chiều mất khoảng 7,4 s.
 
 ### Câu 4: Điều khiển servo từ máy tính
-```
-Tkinter [−] [0] [+] ──"góc\n"──► Serial 9600 ──► Arduino: readStringUntil('\n') → toInt() → constrain(0,180) → servo D9
+```mermaid
+flowchart LR
+    UI["🖥️ Tkinter<br/>nút − · 0 · +"] -->|"'góc' + xuống dòng<br/>Serial 9600"| RX["🎛️ Arduino<br/>readStringUntil → toInt()"]
+    RX --> CS["constrain(0, 180)"] --> SV["⚙️ Servo D9"]
+
+    classDef input fill:#E3F2FD,stroke:#1E88E5,stroke-width:2px,color:#0D47A1
+    classDef ctrl fill:#E8F5E9,stroke:#43A047,stroke-width:2px,color:#1B5E20
+    classDef comm fill:#FFF8E1,stroke:#F9A825,stroke-width:2px,color:#E65100
+    classDef proc fill:#EDE7F6,stroke:#5E35B1,stroke-width:2px,color:#311B92
+    classDef store fill:#E0F7FA,stroke:#00ACC1,stroke-width:2px,color:#006064
+    classDef out fill:#FFEBEE,stroke:#E53935,stroke-width:2px,color:#B71C1C
+    class UI proc
+    class RX,CS ctrl
+    class SV out
 ```
 - Giao diện giữ biến `current_angle`, chỉ cho phép trong khoảng 0–180°, mỗi lần bấm tăng hoặc giảm 5°. Khi khởi động gửi góc 0° để đưa servo về vị trí đầu.
 - Arduino **giới hạn lại** góc bằng `constrain`, nên vẫn an toàn nếu nhận dữ liệu sai.
