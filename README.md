@@ -10,6 +10,15 @@ Bài thực hành **Vi điều khiển / Hệ thống nhúng**. Ba bài toán d�
 
 ---
 
+## 👥 Sinh viên thực hiện
+
+| STT | Họ và tên |
+|:-:|---|
+| 1 | Lại Đỗ Minh Quân |
+| 2 | Nguyễn Vũ Thanh |
+| 3 | Hồ Ấn Triệu |
+| 4 | Nguyễn Thị Thủy Tiên |
+
 ## 1. Cách hoạt động
 
 ### Câu 1–2: Cảnh báo khí gas
@@ -73,6 +82,22 @@ python/    Cau2-Python.py (giám sát gas), Cau4-Python.py (điều khiển serv
 - Câu 3: viết lại không chặn bằng `millis()`. Đọc biến trở (`analogRead` + `map`) để chỉnh tốc độ hoặc góc.
 - Đọc **ngõ ra analog** của MQ-2 để hiển thị mức khí gas, đặt ngưỡng có trễ (hysteresis), thêm buzzer và ghi log ra CSV.
 - Thêm ảnh chụp mạch Proteus và GIF demo vào `docs/`.
+
+## 🔐 Lỗ hổng còn tồn tại & hướng khắc phục (dành cho người tải về sử dụng)
+
+> Đánh giá tĩnh mã nguồn ngày 13/12/2026. Dự án phục vụ **học tập**, chưa được kiểm thử bảo mật để dùng trong môi trường thật. Nếu tải về sử dụng, hãy đọc bảng dưới và khắc phục các mục 🔴 trước khi triển khai.
+
+| # | Lỗ hổng | Vị trí | Mức | Rủi ro | Cách khắc phục |
+|:-:|---|---|:-:|---|---|
+| 1 | Cảnh báo gas chỉ bằng LED đỏ, không có còi | `arduino/CamBienKhiGas` (LED chân 6/7) | 🟠 Trung bình | Người ở xa hoặc không nhìn mạch sẽ không biết có rò gas | Thêm còi báo trên Arduino, không phụ thuộc giao diện Python |
+| 2 | Lệnh Serial không xác thực, không checksum | `arduino/cau4-arduino`, `python/Cau4-Python.py` | 🟡 Thấp | Bất kỳ chương trình nào mở được cổng COM đều điều khiển được cơ cấu chấp hành; nhiễu có thể tạo lệnh sai | Dùng khung lệnh có ký tự bắt đầu/kết thúc + checksum, phản hồi ACK; chỉ chạy trên máy tin cậy |
+| 3 | Cổng COM viết cứng (`COM4`) | `python/Cau2-Python.py`, `python/Cau4-Python.py` | 🟡 Thấp | Mở nhầm cổng của thiết bị khác đang cắm vào máy, gửi lệnh góc servo tới thiết bị không mong muốn | Cho người dùng chọn cổng (liệt kê bằng `serial.tools.list_ports`) và kiểm tra thiết bị trả lời đúng trước khi gửi lệnh |
+| 4 | Thư viện không ghim phiên bản | `python/requirements.txt` | 🟡 Thấp | Cài vào thời điểm khác có thể kéo bản mới không tương thích hoặc bản đã bị lỗi bảo mật | Tạo môi trường ảo (`python -m venv .venv`), cài rồi `pip freeze > requirements.lock`; kiểm tra bằng `pip-audit` |
+
+### ✅ Checklist trước khi chạy
+
+- [ ] Chỉ dùng cho **mô phỏng Proteus / học tập**; MQ-2 không phải thiết bị báo khí đạt chuẩn an toàn.
+- [ ] Kiểm tra đúng cổng COM của Arduino trước khi chạy giao diện Python.
 
 ---
 *Bài thực hành Vi điều khiển · Arduino Uno, Proteus 8, Python (Tkinter, pySerial).*
